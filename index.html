@@ -177,7 +177,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .acc{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.acc img,.acc .ini{width:46px;height:46px;border-radius:50%;flex:none;object-fit:cover;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 20px Barlow}.acc b{display:block;font-size:17px}.acc small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
 .acst{display:flex;align-items:center;gap:8px;font:600 14px Barlow;color:var(--mut);margin:0 0 10px}.acst i{width:9px;height:9px;border-radius:50%;background:#1f9d55;flex:none}.acst.off i{background:#e0a800}.acst.err i{background:var(--red)}
 .acpro{margin:0 0 12px;line-height:1.45}
-#sbask .mbox{max-width:400px}#sbask .acts{flex-direction:column;align-items:stretch}
+#sbask .mbox{max-width:400px}.acfile{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:16px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px}.acfile .k{flex-basis:100%;font-size:13px}.acfile .lnk{font-size:15px;min-height:36px;padding:0}.acfl{min-height:36px;padding:0;font-weight:600}#sbask .acts{flex-direction:column;align-items:stretch}
 .top{padding-top:max(clamp(22px,4vw,48px),env(safe-area-inset-top))}
 @media(max-width:600px){.tabs{top:0!important;bottom:auto!important;border-top:0!important;border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) 6px 6px!important;box-shadow:0 4px 14px rgba(10,20,60,.08)}body{padding-bottom:24px!important;padding-top:calc(58px + env(safe-area-inset-top))}.top{padding-top:clamp(18px,4vw,40px)!important}.toast{bottom:72px!important}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
@@ -518,9 +518,7 @@ body{padding-bottom:76px}.toast{bottom:84px}}
       <button type="button" class="lnk" id="tour-again" style="margin-top:12px">Revoir le petit guide</button>
       <h3 class="sh">Mon compte</h3>
       <div id="acct"></div>
-      <h3 class="sh">Sauvegarde</h3>
-      <p class="k" style="margin:0 0 10px">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps et garde le fichier : tu pourras le restaurer sur un nouveau téléphone.</p>
-      <div class="acts"><button type="button" class="b-ok" id="bk-save">Sauvegarder mes données</button><label class="b-line filebtn">Restaurer une sauvegarde<input type="file" id="bk-file" accept=".json,application/json"></label></div>
+      <div class="acfile"><span class="k">Sans compte, ou pour garder une copie : </span><button type="button" class="lnk" id="bk-save">Exporter mes données</button><label class="lnk filebtn acfl">Restaurer un fichier<input type="file" id="bk-file" accept=".json,application/json"></label></div>
       <div class="recov" id="bk-ask" hidden style="margin-top:12px"><span id="bk-ask-t"></span><div class="acts" style="margin-top:10px"><button type="button" class="b-red" id="bk-yes">Oui, restaurer</button><button type="button" id="bk-no">Annuler</button></div></div>
     <p class="status" id="status">Chargement de tes données…</p>
   </section>
@@ -1794,7 +1792,7 @@ const sbMeta=()=>{try{return JSON.parse(localStorage.getItem(SBM))||{}}catch(e){
 async function sbClient(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user||null,was=sbUser&&sbUser.id;sbUser=u;renderAcct();if(u&&u.id!==was)setTimeout(sbPull,0);if(!u&&ev==='SIGNED_OUT')sbSetMeta({uid:null})});return sb}
-function renderAcct(){const el=$('acct');if(!el)return;const u=sbUser;$('status').textContent=u?'Tes données sont enregistrées sur ce téléphone et sauvegardées sur ton compte.':'Tes données sont enregistrées sur ce téléphone. Connecte-toi ou fais une sauvegarde de temps en temps.';
+function renderAcct(){const el=$('acct');if(!el)return;const u=sbUser;$('status').textContent=u?'Tes données sont enregistrées sur ce téléphone et sauvegardées sur ton compte.':'Tes données sont enregistrées sur ce téléphone. Connecte-toi pour les sauvegarder sur ton compte.';
   if(!u){el.innerHTML=`<p class="acpro">Connecte-toi pour sauvegarder automatiquement ta progression et la retrouver sur un autre téléphone. Bientôt : les ligues entre amis.</p><button type="button" class="gbtn" id="ac-google">${GSVG}Continuer avec Google</button>`;return}
   const md=u.user_metadata||{},nm=md.full_name||md.name||'',pic=md.avatar_url||md.picture||'';
   const st=sbState==='err'?['err','Sauvegarde en attente : vérifie ta connexion']:sbState==='saving'?['off','Sauvegarde…']:sbLast?['','Sauvegardé à '+new Date(sbLast).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})]:['','Connecté'];
