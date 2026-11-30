@@ -172,6 +172,12 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .filebtn:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .obr{margin-top:14px;padding:0;min-height:44px;font-weight:600}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 16px Barlow;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}.gbtn:disabled{opacity:.6}
+.obg{display:flex;margin:18px auto 0}
+.acc{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.acc img,.acc .ini{width:46px;height:46px;border-radius:50%;flex:none;object-fit:cover;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 20px Barlow}.acc b{display:block;font-size:17px}.acc small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.acst{display:flex;align-items:center;gap:8px;font:600 14px Barlow;color:var(--mut);margin:0 0 10px}.acst i{width:9px;height:9px;border-radius:50%;background:#1f9d55;flex:none}.acst.off i{background:#e0a800}.acst.err i{background:var(--red)}
+.acpro{margin:0 0 12px;line-height:1.45}
+#sbask .mbox{max-width:400px}#sbask .acts{flex-direction:column;align-items:stretch}
 .top{padding-top:max(clamp(22px,4vw,48px),env(safe-area-inset-top))}
 @media(max-width:600px){.tabs{top:0!important;bottom:auto!important;border-top:0!important;border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) 6px 6px!important;box-shadow:0 4px 14px rgba(10,20,60,.08)}body{padding-bottom:24px!important;padding-top:calc(58px + env(safe-area-inset-top))}.top{padding-top:clamp(18px,4vw,40px)!important}.toast{bottom:72px!important}}
 @keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
@@ -510,6 +516,8 @@ body{padding-bottom:76px}.toast{bottom:84px}}
       <div class="row"><label>Heure du rappel<br><input type="time" id="rem-time" value="07:30"></label><button type="button" class="b-ok" id="rem-set" style="align-self:flex-end">Ajouter à mon calendrier</button></div>
       <p class="k" id="rem-help" style="margin:6px 0 0;font-size:14px"></p>
       <button type="button" class="lnk" id="tour-again" style="margin-top:12px">Revoir le petit guide</button>
+      <h3 class="sh">Mon compte</h3>
+      <div id="acct"></div>
       <h3 class="sh">Sauvegarde</h3>
       <p class="k" style="margin:0 0 10px">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps et garde le fichier : tu pourras le restaurer sur un nouveau téléphone.</p>
       <div class="acts"><button type="button" class="b-ok" id="bk-save">Sauvegarder mes données</button><label class="b-line filebtn">Restaurer une sauvegarde<input type="file" id="bk-file" accept=".json,application/json"></label></div>
@@ -518,6 +526,7 @@ body{padding-bottom:76px}.toast{bottom:84px}}
   </section>
 </div>
 </div></main>
+<div class="modal" id="sbask" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="sbask-h"><h3 class="mdh" id="sbask-h" style="font-size:26px">Quelle progression garder ?</h3><p id="sbask-t" style="line-height:1.45"></p><div class="acts"><button type="button" class="b-ok" data-k="remote">Celle du compte</button><button type="button" data-k="local">Celle de ce téléphone</button></div></div></div>
 <div class="modal" id="share" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="Carte à partager">
   <img id="share-img" alt="Carte récap de ta série">
   <p class="k" id="share-h"></p>
@@ -525,7 +534,7 @@ body{padding-bottom:76px}.toast{bottom:84px}}
 </div></div>
 <div class="onb" id="onb" hidden><div class="obrand" aria-hidden="true"><i></i><span>Zéro écart</span></div><div class="obox" role="dialog" aria-modal="true" aria-labelledby="ob-h">
   <div id="ob1"><p class="k">Bienvenue !</p><h2 id="ob-h" tabindex="-1">Pour commencer, tu es…</h2>
-    <div class="opick"><button type="button" data-sex="h"><svg viewBox="0 0 240 300" id="pv-h" aria-hidden="true"></svg><b>Un homme</b></button><button type="button" data-sex="f"><svg viewBox="0 0 240 300" id="pv-f" aria-hidden="true"></svg><b>Une femme</b></button></div><label class="lnk filebtn obr">J’ai une sauvegarde à restaurer<input type="file" id="ob-file" accept=".json,application/json"></label></div>
+    <div class="opick"><button type="button" data-sex="h"><svg viewBox="0 0 240 300" id="pv-h" aria-hidden="true"></svg><b>Un homme</b></button><button type="button" data-sex="f"><svg viewBox="0 0 240 300" id="pv-f" aria-hidden="true"></svg><b>Une femme</b></button></div><button type="button" class="gbtn obg" id="ob-google"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 9 0 9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>J’ai déjà un compte</button><label class="lnk filebtn obr">J’ai une sauvegarde à restaurer<input type="file" id="ob-file" accept=".json,application/json"></label></div>
   <div id="ob2" hidden><p class="k">Étape 2 sur 2</p>
     <label class="k obn">Ton prénom (affiché sur ta carte story)<input type="text" id="ob-name" maxlength="24" autocomplete="given-name" placeholder="Facultatif"></label>
     <h2>Ton activité</h2>
@@ -1778,6 +1787,46 @@ if(S.profile&&(!S.tour||S.tourV!==2)){afterTour=()=>{greetReturn();setTimeout(ch
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  checkOnb();}
+// compte et sauvegarde en ligne (Supabase)
+const SB_URL='https://jsoniajfwgtrdgwtmgcg.supabase.co',SB_KEY='sb_publishable_UMVUkQQdYdYWyq-qWddU4Q_lLZbeAUK',SBM='zero-ecart-sync',GSVG=`<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 9 0 9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>`;
+let sb=null,sbUser=null,sbT=0,sbState='idle',sbLast=0,sbReady=false;
+const sbMeta=()=>{try{return JSON.parse(localStorage.getItem(SBM))||{}}catch(e){return {}}},sbSetMeta=m=>{try{localStorage.setItem(SBM,JSON.stringify({...sbMeta(),...m}))}catch(e){}};
+async function sbClient(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user||null,was=sbUser&&sbUser.id;sbUser=u;renderAcct();if(u&&u.id!==was)setTimeout(sbPull,0);if(!u&&ev==='SIGNED_OUT')sbSetMeta({uid:null})});return sb}
+function renderAcct(){const el=$('acct');if(!el)return;const u=sbUser;$('status').textContent=u?'Tes données sont enregistrées sur ce téléphone et sauvegardées sur ton compte.':'Tes données sont enregistrées sur ce téléphone. Connecte-toi ou fais une sauvegarde de temps en temps.';
+  if(!u){el.innerHTML=`<p class="acpro">Connecte-toi pour sauvegarder automatiquement ta progression et la retrouver sur un autre téléphone. Bientôt : les ligues entre amis.</p><button type="button" class="gbtn" id="ac-google">${GSVG}Continuer avec Google</button>`;return}
+  const md=u.user_metadata||{},nm=md.full_name||md.name||'',pic=md.avatar_url||md.picture||'';
+  const st=sbState==='err'?['err','Sauvegarde en attente : vérifie ta connexion']:sbState==='saving'?['off','Sauvegarde…']:sbLast?['','Sauvegardé à '+new Date(sbLast).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})]:['','Connecté'];
+  el.innerHTML=`<div class="acc">${pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:`<span class="ini">${esc((nm||u.email||'?')[0].toUpperCase())}</span>`}<div><b>${esc(nm||'Mon compte')}</b><small>${esc(u.email||'')}</small></div></div>
+    <p class="acst ${st[0]}"><i></i>${st[1]}</p><button type="button" class="lnk" id="ac-out">Se déconnecter</button>`}
+async function sbSignIn(){try{const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
+  catch(e){toast('La connexion n’a pas pu démarrer. Vérifie ta connexion internet.',false)}}
+document.addEventListener('click',e=>{if(e.target.closest('#ac-google,#ob-google'))sbSignIn();
+  if(e.target.closest('#ac-out')){(async()=>{try{await sb.auth.signOut()}catch(_){}sbUser=null;sbSetMeta({uid:null});renderAcct();toast('Déconnecté. Tes données restent sur ce téléphone.',false)})()}});
+function sbProfile(){return {id:sbUser.id,discipline:curDisc(),sexe:sexOf(),apparence:{equip:S.equip||{},leo:S.leo||null}}}
+async function sbPush(){if(!sbUser||!sb||!S.profile)return;clearTimeout(sbT);sbState='saving';renderAcct();
+  try{const body=JSON.parse(JSON.stringify(S));const r=await sb.from('app_state').upsert({user_id:sbUser.id,data:body});if(r.error)throw r.error;
+    await sb.from('profiles').upsert(sbProfile());sbLast=Date.now();sbState='ok';sbSetMeta({uid:sbUser.id,pushed:sbLast})}
+  catch(e){sbState='err'}renderAcct()}
+function sbQueue(){if(!sbUser||!sbReady)return;clearTimeout(sbT);sbT=setTimeout(sbPush,3000)}
+const _persist=persist;persist=function(){_persist();sbSetMeta({sv:Date.now()});sbQueue()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sbT){sbPush()}});
+let sbPending=null;
+async function sbPull(){if(!sbUser)return;sbReady=false;
+  try{const {data,error}=await sb.from('app_state').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle();if(error)throw error;const m=sbMeta();
+    if(!data){sbReady=true;if(S.profile){await sbPush();toast('Compte connecté : ta progression est maintenant sauvegardée.',false)}return}
+    const remote=norm(data.data),rT=new Date(data.updated_at).getTime();
+    if(!S.profile){S=remote;_persist();sbSetMeta({uid:sbUser.id,sv:rT});sbReady=true;$('onb').hidden=true;checkBadges(true);render();checkOnb();toast('Progression récupérée, content de te revoir !',false);return}
+    if(m.uid===sbUser.id){if(rT>(m.sv||0)+2000){S=remote;_persist();sbSetMeta({sv:rT});render()}sbReady=true;if((m.sv||0)>rT+2000)sbPush();return}
+    sbPending={remote,rT};$('sbask-t').innerHTML=`Ce compte a déjà une progression, sauvegardée le <b>${new Date(rT).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</b> (${remote.events.length} entrée${remote.events.length>1?'s':''}, ${remote.coins} protéines). Ce téléphone en a une autre (${S.events.length} entrée${S.events.length>1?'s':''}, ${S.coins} protéines).`;$('sbask').hidden=false}
+  catch(e){sbState='err';renderAcct();sbReady=true}}
+$('sbask').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!sbPending)return;const k=b.dataset.k;$('sbask').hidden=true;
+  if(k==='remote'){S=sbPending.remote;_persist();sbSetMeta({uid:sbUser.id,sv:sbPending.rT});checkBadges(true);render();toast('Progression du compte récupérée.',false)}
+  else{sbSetMeta({uid:sbUser.id});sbReady=true;sbPush();toast('La progression de ce téléphone est maintenant celle du compte.',false)}sbReady=true;sbPending=null});
+{const d=$('acct')&&$('acct').closest('details'),h2=$('t-reglages').querySelector('h2');if(d&&h2)h2.after(d)}
+renderAcct();
+if(/[?&]code=/.test(location.search)||Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k)))sbClient().then(async c=>{const {data}=await c.auth.getSession();sbUser=data.session&&data.session.user||null;renderAcct();if(sbUser)sbPull();if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}).catch(()=>{});
 // icône selon le personnage
 window.applyIcons=function(){const f=S.profile&&S.profile.sex==='f',set=(sel,href)=>{const l=document.querySelector(sel);if(l&&l.getAttribute('href')!==href)l.setAttribute('href',href)};
   set('link[rel=apple-touch-icon]',f?'apple-touch-icon-f.png':'apple-touch-icon.png');set('link[rel=icon]',f?'icon-f-192.png':'icon-192.png');set('link[rel=manifest]',f?'manifest-f.webmanifest':'manifest.webmanifest')};
