@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muscu – suivi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111418">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#14171c;--mut:#6b7280;--ln:#e3e5e9;--ac:#e8602c;--ok:#1f9d55;--okbg:#e7f6ee;--in:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f25;--tx:#eef0f3;--mut:#9aa3b2;--ln:#2b313a;--ac:#ff7a45;--ok:#3ccf7d;--okbg:#17301f;--in:#14181d}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:110px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--ln);padding:env(safe-area-inset-top) 0 0}
+nav{display:flex}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:13px 4px;font:600 14px system-ui;border-bottom:3px solid transparent}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{max-width:640px;margin:0 auto;padding:12px}
+h2{font-size:18px;margin:8px 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+.sec{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);margin:20px 4px 6px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px}
+.mut{color:var(--mut);font-size:13px}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font:600 15px system-ui;background:var(--ac);color:#fff;margin:8px 0;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.btn.dan{background:none;color:#d33;border:1px solid #d33}
+.big{text-align:left;padding:16px}
+.big small{display:block;font-weight:400;opacity:.85;margin-top:3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--ln);border-radius:8px;padding:8px}
+textarea{width:100%;min-height:38px;margin-top:6px;resize:vertical}
+select{max-width:100%}
+.set{display:grid;grid-template-columns:1fr 70px 58px 40px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--ln)}
+.set .lbl{font-size:13px}
+.set .lbl small{display:block;color:var(--mut)}
+.set input{width:100%;padding:8px 4px;text-align:center}
+.set.done{background:var(--okbg);margin:0 -12px;padding:6px 12px}
+.chk{width:40px;height:38px;border-radius:8px;border:1px solid var(--ln);background:var(--in);color:var(--mut);font-size:18px}
+.done .chk{background:var(--ok);color:#fff;border-color:var(--ok)}
+.hd{display:grid;grid-template-columns:1fr 70px 58px 40px;gap:6px;font-size:11px;color:var(--mut);text-align:center}
+.hd span:first-child{text-align:left}
+.last{font-size:12px;color:var(--mut);margin:4px 0 6px}
+.mini{border:1px dashed var(--ln);background:none;color:var(--mut);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
+.x{border:0;background:none;color:var(--mut);font-size:12px;padding:2px 4px}
+label.ck{display:flex;gap:10px;align-items:center;padding:6px 0}
+label.ck input{width:20px;height:20px}
+#timer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:6}
+#timer .in{max-width:640px;margin:0 auto;display:flex;gap:6px;align-items:center}
+#tv{font:700 26px ui-monospace,Menlo,monospace;min-width:84px}
+#tv.end{color:var(--ac)}
+#timer button{border:1px solid var(--ln);background:var(--in);color:var(--tx);border-radius:8px;padding:8px 9px;font:600 13px system-ui}
+#timer button.go{background:var(--ac);color:#fff;border-color:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
+th{color:var(--mut);font-weight:600}
+.pr{color:var(--ok);font-weight:700}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:var(--bg);border:1px solid var(--ln);margin-left:6px}
+</style>
+</head>
+<body>
+<header><nav id="nav">
+  <button data-act="tab" data-v="seance" class="on">Séance</button>
+  <button data-act="tab" data-v="histo">Historique</button>
+  <button data-act="tab" data-v="prog">Progrès</button>
+  <button data-act="tab" data-v="data">Données</button>
+</nav></header>
+<main id="app"></main>
+<div id="timer" hidden><div class="in">
+  <div id="tv">0:00</div>
+  <button data-act="t" data-v="60">1'</button>
+  <button data-act="t" data-v="90">1'30</button>
+  <button data-act="t" data-v="120">2'</button>
+  <button data-act="t" data-v="180" class="go">3'</button>
+  <button data-act="tstop">Stop</button>
+</div></div>
+
+<script>
+'use strict';
+/* ---------- Programme (feuille « Développement de la force max et PPO ») ---------- */
+const FORCE_SETS = [];
+for (const t of [1, 2]) FORCE_SETS.push(
+  {label:`T${t} · Excentrique`, obj:'3 × 5 s à 100 %', unit:'reps', target:3, pct:100},
+  {label:`T${t} · Isométrie`,   obj:'3 × 5 s à 80 %',  unit:'reps', target:3, pct:80},
+  {label:`T${t} · Dynamique`,   obj:'6 reps à 60 %',   unit:'reps', target:6, pct:60});
+const S8  = [{label:'Série', obj:'8 reps à 80 %', unit:'reps', target:8}];
+const R6  = [{label:'Série', obj:'6 remontées', unit:'reps', target:6}];
+const H = n => [1,2,3].map(i => ({label:`Série ${i}`, obj:`${n} s`, unit:'s', target:n}));
+
+const PROG = {
+  force: {name:'Force max', warmup:"Échauffement : 10' élastique / échauffement +++", stretch:"Étirements 15'", rest:180, exercises:[
+    {id:'dc',        name:'Développé couché',       force:true, sets:FORCE_SETS},
+    {id:'tirage',    name:'Tirage sur ventre',      force:true, sets:FORCE_SETS},
+    {id:'dmil',      name:'Développé militaire',    force:true, sets:FORCE_SETS},
+    {id:'tractions', name:'Tractions bras écartés', force:true, sets:FORCE_SETS, hint:'Charge = lest'},
+    {id:'dips',      name:'Dips large',             force:true, sets:FORCE_SETS, hint:'Charge = lest'},
+    {id:'cordes',    name:'Cordes', hint:'4 kg / sans charge', defLoad:4, sets:[{label:'Montées', obj:'', unit:'reps', target:''}]}
+  ]},
+  ppo: {name:'PPO', warmup:'Échauffement', stretch:"Étirements 15'", rest:120, exercises:[
+    {sec:'Antépulsion', id:'ante_planche_halt', name:'Série anté. planche – mini-haltères debout', sets:S8},
+    {sec:'Antépulsion', id:'rem_planche_pm', name:'Remontée planche aux PM', sets:R6},
+    {sec:'Antépulsion', id:'planche_libre', name:'Planche libre', variants:['PM écart','PM serrée','Anneaux écart','Anneaux serrée'], sets:H(4)},
+    {sec:'Antépulsion', id:'ante_avion_halt', name:'Série anté. avion – mini-haltères sur le dos', sets:S8},
+    {sec:'Antépulsion', id:'rem_avion', name:'Remontée avion entre les valises', sets:R6},
+    {sec:'Antépulsion', id:'avion', name:'Avion', variants:['Valise','RDOT','Anneaux'], sets:H(4)},
+    {sec:'Rétropulsion', id:'retro_vav', name:'Série rétro. aux vis-à-vis sur le dos', sets:S8},
+    {sec:'Rétropulsion', id:'rem_pa', name:'Remontée planche avant aux anneaux', sets:R6},
+    {sec:'Rétropulsion', id:'planche_avant', name:'Planche avant', variants:['Anneaux','H.I entre les valises'], sets:H(4)},
+    {sec:'Abduction', id:'abd_halt', name:'Série abduction aux mini-haltères', sets:S8},
+    {sec:'Abduction', id:'rem_croix_renv', name:'Remontée croix renversée', variants:['RDOT','Vis-à-vis'], sets:R6},
+    {sec:'Abduction', id:'croix_renv', name:'Croix renversée', variants:['PM','RDOT'], sets:H(4)},
+    {sec:'Adduction', id:'add_vav', name:'Série adduction aux vis-à-vis', sets:S8},
+    {sec:'Adduction', id:'rem_croix', name:'Remontée croix', variants:['RDOT','Vis-à-vis'], sets:R6},
+    {sec:'Adduction', id:'croix', name:'Croix aux RDOT', sets:H(3)}
+  ]}
+};
+const DEF = {}; for (const k in PROG) for (const d of PROG[k].exercises) DEF[d.id] = d;
+
+/* ---------- Stockage ---------- */
+const KEY = 'muscu.v1', DKEY = 'muscu.draft.v1';
+let db; try { db = JSON.parse(localStorage.getItem(KEY)) || {sessions:[]}; } catch (e) { db = {sessions:[]}; }
+let draft = null; try { draft = JSON.parse(localStorage.getItem(DKEY)); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert("Enregistrement impossible : " + e.message); } }
+function saveDraft() { try { draft ? localStorage.setItem(DKEY, JSON.stringify(draft)) : localStorage.removeItem(DKEY); } catch (e) {} }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const r5 = x => Math.round(x * 2) / 2;
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const pdate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fdate = s => pdate(s).toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'});
+const sorted = () => [...db.sessions].sort((a,b) => b.date.localeCompare(a.date) || (b.savedAt||0) - (a.savedAt||0));
+const lastOf = (type, excludeId) => sorted().find(s => s.type === type && s.id !== excludeId);
+function lastEx(exId, excludeId) { for (const s of sorted()) if (s.id !== excludeId && s.exercises[exId]) return {s, e:s.exercises[exId]}; return null; }
+function weekCount(type) {
+  const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay()+6) % 7));
+  const mon = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  return db.sessions.filter(s => s.type === type && s.date >= mon).length;
+}
+const unitTxt = u => u === 's' ? 's' : 'reps';
+function setTxt(st) { return (num(st.load) ? st.load + ' kg × ' : '') + (st.val === '' || st.val == null ? '–' : st.val) + (st.unit === 's' ? ' s' : ''); }
+function exSummary(e) { const d = e.sets.filter(s => s.done); return (d.length ? d : e.sets).map(setTxt).join(' · '); }
+
+/* ---------- Séance ---------- */
+function newSession(type) {
+  const ex = {};
+  for (const d of PROG[type].exercises) {
+    const L = lastEx(d.id); const le = L && L.e;
+    const ref = le && le.ref !== undefined ? le.ref : '';
+    const sets = d.sets.map((s, i) => {
+      const ls = le && le.sets[i];
+      let load = ls ? ls.load : (d.defLoad ?? '');
+      if (d.force && num(ref) && s.pct) load = r5(num(ref) * s.pct / 100);
+      return {label:s.label, obj:s.obj, unit:s.unit, target:s.target, pct:s.pct, load, val:s.target, done:false};
+    });
+    if (le) for (let i = d.sets.length; i < le.sets.length; i++) { const ls = le.sets[i]; sets.push({...ls, val:ls.val, done:false, extra:true}); }
+    ex[d.id] = {variant: le && le.variant ? le.variant : (d.variants ? d.variants[0] : ''), ref, note:'', sets};
+  }
+  draft = {id:uid(), type, date:today(), warmup:false, stretch:false, rpe:'', note:'', exercises:ex};
+  saveDraft(); wake(true); render();
+}
+
+function renderSession() {
+  const P = PROG[draft.type]; let h = '', sec = '';
+  const nd = Object.values(draft.exercises).reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
+  const nt = Object.values(draft.exercises).reduce((a, e) => a + e.sets.length, 0);
+  h += `<div class="row" style="justify-content:space-between"><h2>Séance ${esc(P.name)}${draft.editing ? ' <span class="tag">modification</span>' : ''}</h2><span class="mut">${nd}/${nt} séries</span></div>
+  <div class="card"><div class="row"><label>Date <input type="date" data-g="date" value="${esc(draft.date)}"></label></div>
+  <label class="ck"><input type="checkbox" data-g="warmup" ${draft.warmup ? 'checked' : ''}> ${esc(P.warmup)}</label></div>`;
+  for (const d of P.exercises) {
+    const e = draft.exercises[d.id]; if (!e) continue;
+    if (d.sec && d.sec !== sec) { sec = d.sec; h += `<div class="sec">${esc(sec)}</div>`; }
+    const L = lastEx(d.id, draft.id);
+    h += `<div class="card" data-ex="${d.id}"><h3>${esc(d.name)}</h3>`;
+    if (d.hint) h += `<div class="mut">${esc(d.hint)}</div>`;
+    if (d.variants) h += `<select data-f="variant">${d.variants.map(v => `<option ${v === e.variant ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+    if (d.force) {
+      const r = num(e.ref);
+      h += `<div class="row" style="margin-top:6px"><label>Charge réf. 100 % <input data-f="ref" inputmode="decimal" style="width:80px" value="${esc(e.ref)}"> kg</label>
+      <span class="mut" data-pcts>${r ? `80 % = ${r5(r*.8)} kg · 60 % = ${r5(r*.6)} kg` : ''}</span></div>`;
+    }
+    h += `<div class="last">${L ? `Dernière fois (${fdate(L.s.date)}${L.e.variant ? ', ' + esc(L.e.variant) : ''}) : ${esc(exSummary(L.e))}` : 'Première fois'}</div>`;
+    h += `<div class="hd"><span>Série</span><span>Charge kg</span><span>Fait</span><span></span></div>`;
+    e.sets.forEach((s, i) => {
+      h += `<div class="set ${s.done ? 'done' : ''}" data-i="${i}">
+        <span class="lbl">${esc(s.label)}${s.extra ? ` <button class="x" data-act="delset">✕</button>` : ''}<small>${esc(s.obj || '')}</small></span>
+        <input data-f="load" inputmode="decimal" placeholder="PDC" value="${esc(s.load)}">
+        <input data-f="val" inputmode="decimal" placeholder="${unitTxt(s.unit)}" value="${esc(s.val)}">
+        <button class="chk" data-act="done">✓</button></div>`;
+    });
+    h += `<button class="mini" data-act="addset">+ série</button>
+      <textarea data-f="note" placeholder="Notes (sensations, douleur, technique…)">${esc(e.note)}</textarea></div>`;
+  }
+  h += `<div class="card"><label class="ck"><input type="checkbox" data-g="stretch" ${draft.stretch ? 'checked' : ''}> ${esc(P.stretch)}</label>
+    <div class="row"><label>Ressenti global (RPE 1–10) <input data-g="rpe" inputmode="numeric" style="width:60px" value="${esc(draft.rpe)}"></label></div>
+    <textarea data-g="note" placeholder="Note sur la séance">${esc(draft.note)}</textarea></div>
+    <button class="btn" data-act="finish">Terminer et enregistrer</button>
+    <button class="btn alt" data-act="cancel">${draft.editing ? 'Annuler la modification' : 'Abandonner la séance'}</button>`;
+  return h;
+}
+
+function renderHome() {
+  let h = '<h2>Nouvelle séance</h2>';
+  for (const k in PROG) {
+    const L = lastOf(k);
+    h += `<button class="btn big" data-act="start" data-v="${k}">Séance ${PROG[k].name}
+      <small>Cette semaine : ${weekCount(k)}/2${L ? ' · dernière : ' + fdate(L.date) : ''}</small></button>`;
+  }
+  h += `<p class="mut">Les champs sont pré-remplis avec tes charges de la dernière séance. Valide chaque série avec ✓ : le chrono de repos se lance tout seul.</p>`;
+  return h;
+}
+
+/* ---------- Historique ---------- */
+function renderHisto() {
+  const S = sorted(); if (!S.length) return '<h2>Historique</h2><p class="mut">Aucune séance enregistrée pour l\'instant.</p>';
+  let h = '<h2>Historique</h2>';
+  for (const s of S) {
+    const nd = Object.values(s.exercises).reduce((a, e) => a + e.sets.filter(x => x.done).length, 0);
+    h += `<details class="card"><summary><b>${fdate(s.date)}</b> · ${esc(PROG[s.type]?.name || s.type)} <span class="mut">· ${nd} séries${s.rpe ? ' · RPE ' + esc(s.rpe) : ''}</span></summary><div style="margin-top:8px">`;
+    for (const id in s.exercises) {
+      const e = s.exercises[id]; if (!e.sets.some(x => x.done) && !e.note) continue;
+      h += `<div style="margin:6px 0"><b>${esc(DEF[id]?.name || id)}</b>${e.variant ? ` <span class="tag">${esc(e.variant)}</span>` : ''}${num(e.ref) ? ` <span class="mut">réf. ${esc(e.ref)} kg</span>` : ''}
+        <div class="mut">${esc(e.sets.filter(x => x.done).map(setTxt).join(' · '))}</div>${e.note ? `<div class="mut"><i>${esc(e.note)}</i></div>` : ''}</div>`;
+    }
+    if (s.note) h += `<p class="mut"><i>${esc(s.note)}</i></p>`;
+    h += `<div class="row"><button class="mini" data-act="edit" data-v="${s.id}">Modifier</button><button class="mini" data-act="del" data-v="${s.id}" style="color:#d33">Supprimer</button></div></div></details>`;
+  }
+  return h;
+}
+
+/* ---------- Progrès ---------- */
+let progEx = 'dc';
+function renderProg() {
+  let h = '<h2>Progrès</h2><select data-act="pick" style="width:100%">';
+  for (const k in PROG) { h += `<optgroup label="${PROG[k].name}">` + PROG[k].exercises.map(d => `<option value="${d.id}" ${d.id === progEx ? 'selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>'; }
+  h += '</select>';
+  const d = DEF[progEx]; const isHold = d.sets[0].unit === 's';
+  const rows = [...db.sessions].sort((a, b) => a.date.localeCompare(b.date)).filter(s => s.exercises[progEx] && s.exercises[progEx].sets.some(x => x.done)).map(s => {
+    const e = s.exercises[progEx], ds = e.sets.filter(x => x.done);
+    const best = Math.max(0, ...ds.map(x => num(x.load) || 0));
+    const tot = ds.reduce((a, x) => a + (num(x.val) || 0), 0);
+    const vol = ds.reduce((a, x) => a + (num(x.load) || 0) * (num(x.val) || 0), 0);
+    return {date:s.date, v:e.variant, ref:num(e.ref), best, tot, vol};
+  });
+  if (!rows.length) return h + '<p class="mut">Pas encore de séries validées pour cet exercice.</p>';
+  let maxB = -1, maxR = -1;
+  rows.forEach(r => { r.prB = r.best > maxB && r.best > 0; if (r.best > maxB) maxB = r.best; if (r.ref) { r.prR = r.ref > maxR; if (r.ref > maxR) maxR = r.ref; } });
+  h += `<div class="card" style="margin-top:10px;overflow-x:auto"><table><tr><th>Date</th>${d.variants ? '<th>Variante</th>' : ''}${d.force ? '<th>Réf.</th>' : ''}<th>Charge max</th><th>Total ${isHold ? '(s)' : 'reps'}</th>${isHold ? '' : '<th>Volume</th>'}</tr>`;
+  for (const r of rows.reverse()) h += `<tr><td>${fdate(r.date)}</td>${d.variants ? `<td>${esc(r.v)}</td>` : ''}${d.force ? `<td class="${r.prR ? 'pr' : ''}">${r.ref ?? '–'}</td>` : ''}<td class="${r.prB ? 'pr' : ''}">${r.best ? r.best + ' kg' : 'PDC'}</td><td>${r.tot}</td>${isHold ? '' : `<td>${Math.round(r.vol)} kg</td>`}</tr>`;
+  return h + '</table><p class="mut">En vert : record au moment de la séance. Volume = charge × reps des séries validées.</p></div>';
+}
+
+/* ---------- Données ---------- */
+function renderData() {
+  return `<h2>Données</h2><div class="card"><p>${db.sessions.length} séance(s) enregistrée(s).</p>
+  <p class="mut">Tes données sont stockées sur cet appareil, dans ce navigateur. Exporte une sauvegarde de temps en temps (et avant de changer de téléphone).</p>
+  <button class="btn" data-act="export">Exporter une sauvegarde (.json)</button>
+  <button class="btn alt" data-act="import">Importer une sauvegarde</button>
+  <button class="btn alt" data-act="csv">Exporter en tableau (.csv)</button>
+  <input type="file" id="file" accept=".json,application/json" hidden></div>
+  <button class="btn dan" data-act="reset">Tout effacer</button>`;
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- Rendu / navigation ---------- */
+let tab = 'seance';
+function render() {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+  const app = $('#app');
+  if (tab === 'seance') app.innerHTML = draft ? renderSession() : renderHome();
+  else if (tab === 'histo') app.innerHTML = renderHisto();
+  else if (tab === 'prog') app.innerHTML = renderProg();
+  else app.innerHTML = renderData();
+  $('#timer').hidden = !(tab === 'seance' && draft);
+}
+
+/* ---------- Chrono de repos ---------- */
+let tEnd = 0, tInt = null, actx = null, wl = null;
+function beep() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .35, .7].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.3, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + t + .3); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .3); });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+}
+function tick() {
+  const left = Math.max(0, Math.round((tEnd - Date.now()) / 1000)); const tv = $('#tv');
+  tv.textContent = Math.floor(left / 60) + ':' + pad(left % 60); tv.classList.toggle('end', tEnd && left === 0);
+  if (tEnd && left === 0) { clearInterval(tInt); tInt = null; tEnd = 0; beep(); tv.textContent = 'Go !'; }
+}
+function startTimer(sec) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  tEnd = Date.now() + sec * 1000; clearInterval(tInt); tInt = setInterval(tick, 250); tick();
+}
+async function wake(on) {
+  try { if (on && 'wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); }
+    if (!on && wl) { wl.release(); wl = null; } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (draft) wake(true); if (tInt) tick(); } });
+
+/* ---------- Événements ---------- */
+document.addEventListener('input', ev => {
+  const t = ev.target; if (!draft) return;
+  if (t.dataset.g) { draft[t.dataset.g] = t.type === 'checkbox' ? t.checked : t.value; saveDraft(); return; }
+  const f = t.dataset.f; if (!f) return;
+  const card = t.closest('[data-ex]'); const e = draft.exercises[card.dataset.ex];
+  const row = t.closest('[data-i]');
+  if (row) e.sets[+row.dataset.i][f] = t.value; else e[f] = t.value;
+  if (f === 'ref') {
+    const r = num(t.value);
+    card.querySelector('[data-pcts]').textContent = r ? `80 % = ${r5(r*.8)} kg · 60 % = ${r5(r*.6)} kg` : '';
+    if (r) e.sets.forEach((s, i) => { if (s.pct) { s.load = r5(r * s.pct / 100); const inp = card.querySelector(`[data-i="${i}"] [data-f="load"]`); if (inp) inp.value = s.load; } });
+  }
+  saveDraft();
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.dataset.act === 'pick') { progEx = t.value; render(); }
+  if (t.dataset.g === 'warmup' || t.dataset.g === 'stretch' || t.dataset.g === 'date') { draft[t.dataset.g] = t.type === 'checkbox' ? t.checked : t.value; saveDraft(); }
+  if (t.id === 'file' && t.files[0]) {
+    t.files[0].text().then(txt => {
+      const d = JSON.parse(txt); if (!d || !Array.isArray(d.sessions)) throw new Error('fichier non reconnu');
+      const ids = new Set(db.sessions.map(s => s.id)); let n = 0;
+      for (const s of d.sessions) if (s && s.id && !ids.has(s.id)) { db.sessions.push(s); n++; }
+      save(); render(); alert(n + ' séance(s) importée(s).');
+    }).catch(e => alert('Import impossible : ' + e.message));
+  }
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
+  const a = b.dataset.act, v = b.dataset.v;
+  const card = b.closest('[data-ex]'), row = b.closest('[data-i]');
+  const e = card && draft ? draft.exercises[card.dataset.ex] : null;
+  switch (a) {
+    case 'tab': tab = v; render(); scrollTo(0, 0); break;
+    case 'start': newSession(v); scrollTo(0, 0); break;
+    case 'done': {
+      const s = e.sets[+row.dataset.i]; s.done = !s.done; row.classList.toggle('done', s.done); saveDraft();
+      if (s.done) startTimer(PROG[draft.type].rest);
+      const nd = Object.values(draft.exercises).reduce((x, y) => x + y.sets.filter(z => z.done).length, 0);
+      const nt = Object.values(draft.exercises).reduce((x, y) => x + y.sets.length, 0);
+      const c = document.querySelector('#app h2 + .mut'); if (c) c.textContent = `${nd}/${nt} séries`;
+      break; }
+    case 'addset': {
+      const l = e.sets[e.sets.length - 1] || {unit:'reps', load:'', val:''};
+      e.sets.push({label:'Série +', obj:'', unit:l.unit, target:'', load:l.load, val:l.val, done:false, extra:true}); saveDraft(); keep(render); break; }
+    case 'delset': e.sets.splice(+row.dataset.i, 1); saveDraft(); keep(render); break;
+    case 'finish': {
+      const nd = Object.values(draft.exercises).reduce((x, y) => x + y.sets.filter(z => z.done).length, 0);
+      if (!nd && !confirm("Aucune série validée (✓). Enregistrer quand même ?")) return;
+      const s = {...draft}; delete s.editing; s.savedAt = Date.now();
+      const i = db.sessions.findIndex(x => x.id === s.id); if (i >= 0) db.sessions[i] = s; else db.sessions.push(s);
+      save(); draft = null; saveDraft(); wake(false); tEnd = 0; clearInterval(tInt); tab = 'histo'; render(); scrollTo(0, 0); break; }
+    case 'cancel':
+      if (!confirm(draft.editing ? 'Annuler les modifications ?' : 'Abandonner cette séance ? Ce qui a été saisi sera perdu.')) return;
+      draft = null; saveDraft(); wake(false); tEnd = 0; clearInterval(tInt); render(); break;
+    case 'edit': {
+      if (draft && !confirm('Une séance est en cours. La remplacer par la modification de celle-ci ?')) return;
+      draft = JSON.parse(JSON.stringify(db.sessions.find(s => s.id === v))); draft.editing = true;
+      for (const d of PROG[draft.type].exercises) if (!draft.exercises[d.id]) draft.exercises[d.id] = {variant:d.variants ? d.variants[0] : '', ref:'', note:'', sets:d.sets.map(s => ({...s, load:'', val:s.target, done:false}))};
+      saveDraft(); tab = 'seance'; render(); scrollTo(0, 0); break; }
+    case 'del': if (confirm('Supprimer cette séance ?')) { db.sessions = db.sessions.filter(s => s.id !== v); save(); render(); } break;
+    case 't': startTimer(+v); break;
+    case 'tstop': tEnd = 0; clearInterval(tInt); tInt = null; $('#tv').textContent = '0:00'; $('#tv').classList.remove('end'); break;
+    case 'export': download(`muscu-sauvegarde-${today()}.json`, JSON.stringify(db, null, 1), 'application/json'); break;
+    case 'import': $('#file').click(); break;
+    case 'csv': {
+      const q = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
+      const L = [['date','seance','exercice','variante','ref_100pct_kg','serie','charge_kg','realise','unite','validee','note'].join(';')];
+      for (const s of [...db.sessions].sort((a, b) => a.date.localeCompare(b.date))) for (const id in s.exercises) { const e = s.exercises[id];
+        e.sets.forEach(st => L.push([s.date, PROG[s.type]?.name, DEF[id]?.name || id, e.variant, e.ref, st.label, st.load, st.val, st.unit, st.done ? 'oui' : 'non', e.note].map(q).join(';'))); }
+      download(`muscu-${today()}.csv`, '﻿' + L.join('\n'), 'text/csv'); break; }
+    case 'reset':
+      if (confirm('Effacer TOUTES les séances de cet appareil ?') && confirm('Vraiment ? Exporte une sauvegarde avant si besoin.')) { db = {sessions:[]}; save(); render(); }
+      break;
+  }
+});
+function keep(fn) { const y = scrollY; fn(); scrollTo(0, y); }
+
+if (draft) wake(true);
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(() => {}));
+</script>
+</body>
+</html>
